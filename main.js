@@ -1,42 +1,28 @@
-const d = document,
-    $main = d.querySelector("main");
+/**
+ * Main Application Entry Point
+ * Initializes component loading and routing for the SPA
+ */
 
-const getHTML = (options) => {
-    let { url, success, error } = options;
-    const xhr = new XMLHttpRequest();
+import { initLoadPersistComponent } from './modules/componentLoader.js';
+import { Router } from './modules/router.js';
 
-    xhr.addEventListener("readystatechange", e => {
-        if (xhr.readyState !== 4) return;
-
-        if (xhr.status >= 200 && xhr.status < 300) {
-        let html = xhr.responseText;
-        success(html);
-        } else {
-        let message = xhr.statusText || "Ocurrió un error";
-        error(`Error ${xhr.status}: ${message}`);
-        }
-    });
-
-    xhr.open("GET", url); // al no meter method por default es GET
-    xhr.setRequestHeader("Content-type", "application/json; charset=utf-8");
-    xhr.send();
+/**
+ * Initialize the application
+ */
+async function initApp() {
+    // Load persistent components (header, footer)
+    await initLoadPersistComponent();
+    
+    // Initialize router
+    const router = new Router('main');
+    router.init();
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    getHTML({
-        url: "assets/home.html",
-        success: (html) => $main.innerHTML = html,
-        error: (err) => $main.innerHTML = `<h1>${err}</h1>`
-    })
-})
-
-document.addEventListener("click", (e) => {
-    if(e.target.matches(".menu a")) {
-        e.preventDefault();
-        getHTML({
-            url: e.target.href,
-            success: (html) => $main.innerHTML = html,
-            error: (err) => $main.innerHTML = `<h1>${err}</h1>`
-        })
-    }
-})
+/**
+ * Start the application when DOM is ready
+ */
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+} else {
+    initApp();
+}
